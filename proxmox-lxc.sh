@@ -355,8 +355,10 @@ if [[ $- == *i* ]] && ! shopt -q login_shell && [ -z "${SSH_CONNECTION:-}${SAVAP
   clear() { command clear "$@"; /usr/local/bin/savapage-status; }
   bind -x '"\C-l": clear' 2>/dev/null
   # Proxmox keeps this shell running between visits (dtach) and reattaches it when
-  # Console opens again, which resizes the terminal (WINCH). Redraw the status then.
-  trap 'command clear; /usr/local/bin/savapage-status; printf "%s" "${PS1@P}"' WINCH
+  # Console opens again, which resizes the terminal (WINCH). Redraw the status then,
+  # and the prompt only once bash has shown one (the first resize comes before it).
+  PROMPT_COMMAND="_savapage_prompted=1${PROMPT_COMMAND:+; $PROMPT_COMMAND}"
+  trap 'command clear; /usr/local/bin/savapage-status; [ -n "${_savapage_prompted:-}" ] && printf "%s" "${PS1@P}"' WINCH
 fi
 # <<< savapage-console
 EOF
